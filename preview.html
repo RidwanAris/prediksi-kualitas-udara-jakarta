@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview - Prediksi Kualitas Udara Jakarta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #e0f2f1, #b2dfdb, #ffffff);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #00796b;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #00796b;
+            color: white;
+            border-bottom: 3px solid #004d40;
+        }
+
+        .tab:hover {
+            background: #004d40;
+            color: white;
+        }
+
+        .content {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        /* Dashboard Styles */
+        .aqi-card {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .aqi-value {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .aqi-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.3);
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .history-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .history-aqi {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 20px;
+        }
+
+        .history-aqi.good { background: #e8f5e9; color: #4caf50; }
+        .history-aqi.moderate { background: #fff9c4; color: #fbc02d; }
+        .history-aqi.unhealthy { background: #ffebee; color: #f44336; }
+        .history-aqi.bad { background: #f3e5f5; color: #9c27b0; }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-date {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .history-status {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Chart Styles */
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .pollutant-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pollutant-tab {
+            padding: 10px 20px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pollutant-tab.active {
+            background: #00796b;
+            color: white;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, #e0f2f1, #b2dfdb);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00796b;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #00796b;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Station Styles */
+        .station-header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .station-icon {
+            width: 50px;
+            height: 50px;
+            background: #00796b;
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .station-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .station-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .station-status {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 20px;
+        }
+
+        .station-info {
+            flex: 1;
+        }
+
+        .station-name {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .station-location {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .station-aqi {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .aqi-value {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Prediksi Kualitas Udara Jakarta</h1>
+            <p>Preview Aplikasi Flutter</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('dashboard')">📊 Dashboard</div>
+            <div class="tab" onclick="showTab('chart')">📈 Grafik</div>
+            <div class="tab" onclick="showTab('station')">📍 Stasiun</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="content active">
+            <div class="aqi-card">
+                <div style="font-size: 18px; margin-bottom: 15px;">AQI Hari Ini</div>
+                <div class="aqi-value">42</div>
+                <div class="aqi-badge">Baik</div>
+                <div style="margin-top: 15px; font-size: 14px;">Minggu, 7 Jan</div>
+            </div>
+
+            <h2 style="color: #00796b; margin-bottom: 15px; font-size: 20px;">Riwayat 7 Hari Terakhir</h2>
+
+            <div class="history-item">
+                <div class="history-aqi good">45</div>
+                <div class="history-info">
+                    <div class="history-date">Senin, 1 Jan</div>
+                    <div class="history-status" style="color: #4caf50; font-weight: 600;">Baik</div>
+                </div>
+                <div style="width: 12px; height: 12px; background: #4caf50; border-radius: 50%;"></div>
+            </div>
+
+            <div class="history-item">
+                <div class="history-aqi moderate">65</div>
+                <div class="history-info">
+                    <div class="history-date">Selasa, 2 Jan</div>
+                    <div class="history-status" style="color: #fbc02d; font-weight: 600;">Sedang</div>
+                </div>
+                <div style="width: 12px; height: 12px; background: #fbc02d; border-radius: 50%;"></div>
+            </div>
+
+            <div class="history-item">
+                <div class="history-aqi moderate">85</div>
+                <div class="history-info">
+                    <div class="history-date">Rabu, 3 Jan</div>
+                    <div class="history-status" style="color: #fbc02d; font-weight: 600;">Sedang</div>
+                </div>
+                <div style="width: 12px; height: 12px; background: #fbc02d; border-radius: 50%;"></div>
+            </div>
+
+            <div class="history-item">
+                <div class="history-aqi unhealthy">120</div>
+                <div class="history-info">
+                    <div class="history-date">Kamis, 4 Jan</div>
+                    <div class="history-status" style="color: #f44336; font-weight: 600;">Tidak Sehat</div>
+                </div>
+                <div style="width: 12px; height: 12px; background: #f44336; border-radius: 50%;"></div>
+            </div>
+
+            <div class="note">
+                <strong>💡 Catatan:</strong> Ini adalah preview HTML. Untuk melihat aplikasi lengkap dengan interaktivitas, jalankan aplikasi Flutter dengan <code>flutter run -d web-server</code> atau tekan <code>F5</code> di VS Code.
+            </div>
+        </div>
+
+        <!-- Chart Tab -->
+        <div id="chart" class="content">
+            <div class="chart-container">
+                <h2 style="color: #00796b; margin-bottom: 10px;">Grafik PM2.5</h2>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Nilai dalam 7 hari terakhir</p>
+
+                <div class="pollutant-tabs">
+                    <div class="pollutant-tab active">PM2.5</div>
+                    <div class="pollutant-tab">PM10</div>
+                    <div class="pollutant-tab">SO2</div>
+                    <div class="pollutant-tab">CO</div>
+                    <div class="pollutant-tab">O3</div>
+                    <div class="pollutant-tab">NO2</div>
+                </div>
+
+                <div class="chart-placeholder">
+                    📊 Line Chart akan muncul di sini<br>
+                    <small style="font-size: 14px; margin-top: 10px; display: block;">Menggunakan fl_chart package</small>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Rata-rata</div>
+                    <div class="stat-value">42.1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Maksimum</div>
+                    <div class="stat-value">55.3</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Minimum</div>
+                    <div class="stat-value">33.8</div>
+                </div>
+            </div>
+
+            <div class="note">
+                <strong>💡 Catatan:</strong> Grafik interaktif akan muncul saat aplikasi Flutter dijalankan. Preview ini hanya menampilkan layout.
+            </div>
+        </div>
+
+        <!-- Station Tab -->
+        <div id="station" class="content">
+            <div class="station-header">
+                <div class="station-icon">🏢</div>
+                <div>
+                    <div style="font-size: 18px; font-weight: bold; color: #00796b;">Stasiun Pemantauan</div>
+                    <div style="font-size: 14px; color: #666;">8 stasiun aktif</div>
+                </div>
+            </div>
+
+            <div class="station-item">
+                <div class="station-status" style="background: #e8f5e9; color: #4caf50;">✓</div>
+                <div class="station-info">
+                    <div class="station-name">Bundaran HI</div>
+                    <div class="station-location">📍 Jakarta Pusat</div>
+                    <div>
+                        <span class="station-aqi" style="background: #e8f5e9; color: #4caf50;">AQI: 45</span>
+                        <span style="color: #4caf50; font-weight: 600; font-size: 12px;">Baik</span>
+                    </div>
+                </div>
+                <div style="color: #ccc;">›</div>
+            </div>
+
+            <div class="station-item">
+                <div class="station-status" style="background: #fff9c4; color: #fbc02d;">ℹ</div>
+                <div class="station-info">
+                    <div class="station-name">Kelapa Gading</div>
+                    <div class="station-location">📍 Jakarta Utara</div>
+                    <div>
+                        <span class="station-aqi" style="background: #fff9c4; color: #fbc02d;">AQI: 68</span>
+                        <span style="color: #fbc02d; font-weight: 600; font-size: 12px;">Sedang</span>
+                    </div>
+                </div>
+                <div style="color: #ccc;">›</div>
+            </div>
+
+            <div class="station-item">
+                <div class="station-status" style="background: #fff9c4; color: #fbc02d;">ℹ</div>
+                <div class="station-info">
+                    <div class="station-name">Lubang Buaya</div>
+                    <div class="station-location">📍 Jakarta Timur</div>
+                    <div>
+                        <span class="station-aqi" style="background: #fff9c4; color: #fbc02d;">AQI: 85</span>
+                        <span style="color: #fbc02d; font-weight: 600; font-size: 12px;">Sedang</span>
+                    </div>
+                </div>
+                <div style="color: #ccc;">›</div>
+            </div>
+
+            <div class="station-item">
+                <div class="station-status" style="background: #fff9c4; color: #fbc02d;">ℹ</div>
+                <div class="station-info">
+                    <div class="station-name">Kebon Jeruk</div>
+                    <div class="station-location">📍 Jakarta Barat</div>
+                    <div>
+                        <span class="station-aqi" style="background: #fff9c4; color: #fbc02d;">AQI: 72</span>
+                        <span style="color: #fbc02d; font-weight: 600; font-size: 12px;">Sedang</span>
+                    </div>
+                </div>
+                <div style="color: #ccc;">›</div>
+            </div>
+
+            <div class="station-item">
+                <div class="station-status" style="background: #e8f5e9; color: #4caf50;">✓</div>
+                <div class="station-info">
+                    <div class="station-name">Jagakarsa</div>
+                    <div class="station-location">📍 Jakarta Selatan</div>
+                    <div>
+                        <span class="station-aqi" style="background: #e8f5e9; color: #4caf50;">AQI: 58</span>
+                        <span style="color: #4caf50; font-weight: 600; font-size: 12px;">Sedang</span>
+                    </div>
+                </div>
+                <div style="color: #ccc;">›</div>
+            </div>
+
+            <div class="note">
+                <strong>💡 Catatan:</strong> Klik stasiun untuk melihat detail lengkap. Preview ini menampilkan layout dan data dummy.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all content
+            const contents = document.querySelectorAll('.content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Pollutant tab switching (for chart page)
+        document.querySelectorAll('.pollutant-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.pollutant-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
+
